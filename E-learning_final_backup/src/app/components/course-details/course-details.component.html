@@ -1,0 +1,315 @@
+<div class="course-details-page" *ngIf="course && !isLoading; else loading">
+  <!-- Course Header -->
+  <section class="course-header bg-theme-primary text-white py-5">
+    <div class="container">
+      <div class="row">
+        <div class="col-lg-8">
+          <nav aria-label="breadcrumb" class="mb-3">
+            <ol class="breadcrumb">
+              <li class="breadcrumb-item"><a routerLink="/courses" class="text-white-50">Courses</a></li>
+              <li class="breadcrumb-item"><a [routerLink]="['/courses']" [queryParams]="{category: course.category}"
+                  class="text-white-50">{{course.category || 'General'}}</a></li>
+              <li class="breadcrumb-item active text-white" aria-current="page">{{course.title || 'Untitled Course'}}</li>
+            </ol>
+          </nav>
+
+          <div class="course-badges mb-3">
+            <span class="badge bg-accent me-2" *ngIf="course.isFeatured">
+              <i class="bi bi-star-fill me-1"></i>Featured
+            </span>
+            <span class="badge me-2" [ngClass]="getLevelBadgeClass(course.level)">
+              {{getLevelDisplayText(course.level)}}
+            </span>
+            <span class="badge bg-secondary">{{course.category || 'General'}}</span>
+          </div>
+
+          <h1 class="display-5 fw-bold mb-3">{{course.title || 'Untitled Course'}}</h1>
+          <p class="lead mb-4">{{course.description || 'No description available'}}</p>
+
+          <div class="course-stats d-flex flex-wrap gap-4 mb-4">
+            <div class="stat">
+              <i class="bi bi-star-fill text-warning me-1"></i>
+              <strong>{{course.rating || 0}}</strong> ({{(course.students || 0) | number}} reviews)
+            </div>
+            <div class="stat">
+              <i class="bi bi-people me-1"></i>
+              <strong>{{course.students || 0 | number}}</strong> students
+            </div>
+            <div class="stat">
+              <i class="bi bi-clock me-1"></i>
+              <strong>{{course.duration || 0}}</strong> hours
+            </div>
+            <div class="stat">
+              <i class="bi bi-bar-chart me-1"></i>
+              <strong>{{getLevelDisplayText(course.level)}}</strong> level
+            </div>
+          </div>
+
+          <!-- Instructor with fallback -->
+          <div class="instructor-preview d-flex align-items-center" *ngIf="course.instructor; else noInstructor">
+            <img [src]="course.instructor.avatar || 'assets/default-avatar.png'" 
+                 [alt]="course.instructor.name" 
+                 class="instructor-avatar-lg me-3 rounded-circle"
+                 style="width: 80px; height: 80px; object-fit: cover;">
+            <div>
+              <p class="mb-1">Created by <strong>{{course.instructor.name || 'Unknown Instructor'}}</strong></p>
+              <p class="mb-0 text-white-50">{{course.instructor.bio || 'No bio available'}}</p>
+            </div>
+          </div>
+          <ng-template #noInstructor>
+            <div class="instructor-preview d-flex align-items-center">
+              <div class="instructor-avatar-lg bg-secondary rounded-circle me-3 d-flex align-items-center justify-content-center"
+                   style="width: 80px; height: 80px;">
+                <i class="bi bi-person text-white fs-4"></i>
+              </div>
+              <div>
+                <p class="mb-1">Created by <strong>Unknown Instructor</strong></p>
+                <p class="mb-0 text-white-50">Instructor information not available</p>
+              </div>
+            </div>
+          </ng-template>
+        </div>
+
+        <div class="col-lg-4">
+          <div class="course-card-sidebar">
+            <div class="card border-0 shadow-lg">
+              <img [src]="course.thumbnail || 'assets/course-placeholder.jpg'" 
+                   [alt]="course.title || 'Course'" 
+                   class="card-img-top"
+                   style="height: 200px; object-fit: cover;"
+                   (error)="course.thumbnail = 'assets/course-placeholder.jpg'">
+              <div class="card-body p-4">
+                <div class="course-price text-center mb-3">
+                  <h2 class="text-theme-primary fw-bold" *ngIf="!isCourseFree(); else free">
+                    ${{course.price || 0}}
+                  </h2>
+                  <ng-template #free>
+                    <h2 class="text-success fw-bold">Free</h2>
+                  </ng-template>
+                  <p class="text-muted mb-0">One-time payment</p>
+                </div>
+
+                <div class="d-grid gap-2">
+                  <button class="btn btn-primary btn-lg" (click)="enrollCourse()">
+                    <i class="bi bi-cart-plus me-2"></i>
+                    {{!isCourseFree() ? 'Enroll Now' : 'Start Learning'}}
+                  </button>
+                  <button class="btn btn-outline-secondary">
+                    <i class="bi bi-heart me-2"></i>Add to Wishlist
+                  </button>
+                </div>
+
+                <div class="course-guarantee text-center mt-3" *ngIf="!isCourseFree()">
+                  <p class="small text-muted mb-1">
+                    <i class="bi bi-shield-check text-success me-1"></i>
+                    30-day money-back guarantee
+                  </p>
+                </div>
+
+                <hr class="my-3">
+
+                <div class="course-features">
+                  <h6 class="fw-bold mb-3">This course includes:</h6>
+                  <ul class="list-unstyled">
+                    <li class="mb-2">
+                      <i class="bi bi-play-circle text-theme-primary me-2"></i>
+                      {{lessons.length}} on-demand videos
+                    </li>
+                    <li class="mb-2">
+                      <i class="bi bi-file-text text-theme-primary me-2"></i>
+                      Downloadable resources
+                    </li>
+                    <li class="mb-2">
+                      <i class="bi bi-infinity text-theme-primary me-2"></i>
+                      Full lifetime access
+                    </li>
+                    <li class="mb-2">
+                      <i class="bi bi-phone text-theme-primary me-2"></i>
+                      Access on mobile and TV
+                    </li>
+                    <li class="mb-2">
+                      <i class="bi bi-award text-theme-primary me-2"></i>
+                      Certificate of completion
+                    </li>
+                  </ul>
+                </div>
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- Course Content -->
+  <section class="py-5">
+    <div class="container">
+      <div class="row">
+        <!-- Curriculum -->
+        <div class="col-lg-8">
+          <div class="course-curriculum mb-5">
+            <h3 class="fw-bold mb-4">Course Curriculum</h3>
+            
+            <!-- No Lessons State -->
+            <div *ngIf="lessons.length === 0" class="text-center py-4">
+              <i class="bi bi-journal-x display-1 text-muted mb-3"></i>
+              <h5 class="text-muted">No lessons available yet</h5>
+              <p class="text-muted">Lessons will be added soon by the instructor.</p>
+            </div>
+
+            <!-- Lessons Accordion -->
+            <div class="accordion" id="curriculumAccordion" *ngIf="lessons.length > 0">
+              <div class="accordion-item border-0 mb-3" *ngFor="let lesson of lessons; let i = index">
+                <h2 class="accordion-header">
+                  <button class="accordion-button collapsed fw-semibold" type="button" data-bs-toggle="collapse"
+                    [attr.data-bs-target]="'#lesson' + i">
+                    <div class="d-flex justify-content-between align-items-center w-100 me-3">
+                      <span>
+                        <i class="bi bi-play-circle me-2 text-theme-primary"></i>
+                        {{lesson.title || 'Untitled Lesson'}}
+                      </span>
+                      <span class="text-muted small">{{lesson.duration || 0}} min</span>
+                    </div>
+                  </button>
+                </h2>
+                <div [id]="'lesson' + i" class="accordion-collapse collapse" data-bs-parent="#curriculumAccordion">
+                  <div class="accordion-body">
+                    <p class="text-muted mb-3">{{lesson.description || 'No description available'}}</p>
+                    <div class="d-flex gap-2">
+                      <button class="btn btn-primary btn-sm" [routerLink]="['/learning', course.id]">
+                        <i class="bi bi-play-fill me-1"></i>Start Lesson
+                      </button>
+                      <button class="btn btn-outline-secondary btn-sm" *ngIf="lesson.videoUrl">
+                        <i class="bi bi-download me-1"></i>Resources
+                      </button>
+                    </div>
+                  </div>
+                </div>
+              </div>
+            </div>
+          </div>
+
+          <!-- Instructor Details -->
+          <div class="instructor-details mb-5" *ngIf="course.instructor">
+            <h3 class="fw-bold mb-4">About the Instructor</h3>
+            <div class="card border-0 shadow-sm">
+              <div class="card-body p-4">
+                <div class="row align-items-center">
+                  <div class="col-md-3 text-center mb-3 mb-md-0">
+                    <img [src]="course.instructor.avatar || 'assets/default-avatar.png'" 
+                         [alt]="course.instructor.name"
+                         class="instructor-avatar-xl rounded-circle mb-3"
+                         style="width: 100px; height: 100px; object-fit: cover;">
+                    <h5 class="fw-bold mb-1">{{course.instructor.name || 'Unknown Instructor'}}</h5>
+                    <p class="text-muted mb-0">{{(course.instructor.role || 'instructor') | titlecase}}</p>
+                  </div>
+                  <div class="col-md-9">
+                    <p class="mb-3">{{course.instructor.bio || 'No bio available'}}</p>
+                    <div class="instructor-stats d-flex gap-4 mb-3">
+                      <div class="stat text-center">
+                        <h5 class="fw-bold text-theme-primary mb-1">{{instructorCoursesCount}}</h5>
+                        <small class="text-muted">Courses</small>
+                      </div>
+                      <div class="stat text-center">
+                        <h5 class="fw-bold text-theme-primary mb-1">{{totalStudents | number}}</h5>
+                        <small class="text-muted">Students</small>
+                      </div>
+                      <div class="stat text-center">
+                        <h5 class="fw-bold text-theme-primary mb-1">{{course.rating || 0 | number:'1.1-1'}}</h5>
+                        <small class="text-muted">Rating</small>
+                      </div>
+                    </div>
+                    <div class="instructor-social">
+                      <button class="btn btn-outline-primary btn-sm me-2">
+                        <i class="bi bi-envelope me-1"></i>Message
+                      </button>
+                      <button class="btn btn-outline-secondary btn-sm me-2" *ngIf="course.instructor.linkedin">
+                        <i class="bi bi-linkedin me-1"></i>
+                      </button>
+                      <button class="btn btn-outline-secondary btn-sm" *ngIf="course.instructor.twitter">
+                        <i class="bi bi-twitter me-1"></i>
+                      </button>
+                    </div>
+                  </div>
+                </div>
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <!-- Related Courses -->
+        <div class="col-lg-4">
+          <div class="related-courses">
+            <h4 class="fw-bold mb-4">Related Courses</h4>
+            
+            <!-- No Related Courses -->
+            <div *ngIf="relatedCourses.length === 0" class="text-center py-4">
+              <i class="bi bi-book display-1 text-muted mb-3"></i>
+              <p class="text-muted">No related courses found</p>
+            </div>
+
+            <!-- Related Courses List -->
+            <div class="row g-3" *ngIf="relatedCourses.length > 0">
+              <div class="col-12" *ngFor="let relatedCourse of relatedCourses">
+                <div class="card related-course-card border-0 shadow-sm" (click)="goToCourse(relatedCourse.id)"
+                  style="cursor: pointer;">
+                  <div class="row g-0">
+                    <div class="col-4">
+                      <img [src]="relatedCourse.thumbnail || 'assets/course-placeholder.jpg'" 
+                           [alt]="relatedCourse.title" 
+                           class="img-fluid h-100"
+                           style="object-fit: cover; height: 80px;">
+                    </div>
+                    <div class="col-8">
+                      <div class="card-body p-3">
+                        <h6 class="card-title fw-bold mb-1">{{relatedCourse.title || 'Untitled Course'}}</h6>
+                        <p class="card-text small text-muted mb-2">
+                          {{relatedCourse.instructor.name || 'Unknown Instructor'}}
+                        </p>
+                        <div class="d-flex justify-content-between align-items-center">
+                          <span class="text-theme-primary fw-bold small"
+                            *ngIf="relatedCourse.price > 0; else freeRelated">
+                            ${{relatedCourse.price || 0}}
+                          </span>
+                          <ng-template #freeRelated>
+                            <span class="text-success fw-bold small">Free</span>
+                          </ng-template>
+                          <span class="badge bg-warning text-dark small">
+                            <i class="bi bi-star-fill me-1"></i>{{relatedCourse.rating || 0}}
+                          </span>
+                        </div>
+                      </div>
+                    </div>
+                  </div>
+                </div>
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </section>
+</div>
+
+<!-- Loading State -->
+<ng-template #loading>
+  <div class="container py-5">
+    <div class="text-center">
+      <div class="spinner-border text-primary" role="status">
+        <span class="visually-hidden">Loading course...</span>
+      </div>
+      <p class="text-muted mt-3">Loading course details...</p>
+    </div>
+  </div>
+</ng-template>
+
+<!-- Footer based on user role -->
+<div *ngIf="currentUser?.role === 'student'">
+  <app-student-footer></app-student-footer>
+</div>
+<div *ngIf="currentUser?.role === 'instructor'">
+  <app-instructor-footer></app-instructor-footer>
+</div>
+<div *ngIf="!currentUser">
+  <app-student-footer></app-student-footer>
+</div>
